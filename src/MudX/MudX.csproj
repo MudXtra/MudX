@@ -75,7 +75,11 @@
       <None Include="wwwroot\prism\prism.js" />
     </ItemGroup>
     <ItemGroup>
-      <PackageReference Include="MudBlazor" Version="9.14.0" />
+      <PackageReference Include="MudBlazor" Version="9.16.0" />
+    </ItemGroup>
+    <!-- GHSA-rqwp-67g9-2w53: MudBlazor's net10.0 Components 10.0.1 brings Microsoft.Extensions.Validation 10.0.1; 10.0.16 is the first patched version. -->
+    <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+      <PackageReference Include="Microsoft.Extensions.Validation" Version="10.0.16" />
     </ItemGroup>
    
     <!-- Create item with filename and timestamp metadata -->

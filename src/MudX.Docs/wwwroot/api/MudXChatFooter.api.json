@@ -37,7 +37,7 @@
       "Name": "UserAttributes",
       "Type": "Dictionary\u003CString, Object\u003E",
       "Default": null,
-      "Description": "The additional HTML attributes to apply to this component.\nRemarks: This property is typically used to provide additional HTML attributes during rendering such as ARIA accessibility tags or a custom ID."
+      "Description": "The additional HTML attributes to apply to this component.\nRemarks: This property is typically used to provide additional HTML attributes during rendering such as ARIA accessibility tags or a custom ID. An entry named after one of this component\u0027s parameters, such as Label, doesn\u0027t set that parameter. To forward parameters from a wrapper component, pass them with @attributes instead."
     }
   ],
   "Events": [],

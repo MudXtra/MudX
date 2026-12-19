@@ -8,7 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="NUglify" Version="1.24.0" />
+    <PackageReference Include="NUglify" Version="1.24.1" />
   </ItemGroup>
 
     <Target Name="CleanLockedFiles" BeforeTargets="Build">

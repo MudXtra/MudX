@@ -2080,6 +2080,15 @@
             Defaults to <c>null</c>.
             </remarks>
         </member>
+        <member name="P:MudBlazor.MudBaseInput`1.AdornmentTooltip">
+            <summary>
+            The tooltip displayed for the adornment.
+            </summary>
+            <remarks>
+            Defaults to <c>null</c>. When set, the adornment can be focused to reveal its description.
+            Set <see cref="P:MudBlazor.MudBaseInput`1.AdornmentAriaLabel"/> to provide an accessible name for an icon adornment.
+            </remarks>
+        </member>
         <member name="P:MudBlazor.MudBaseInput`1.IconSize">
             <summary>
             The size of the icon.
@@ -2562,6 +2571,8 @@
             </summary>
             <remarks>
             This property is typically used to provide additional HTML attributes during rendering such as ARIA accessibility tags or a custom ID.
+            An entry named after one of this component's parameters, such as <c>Label</c>, doesn't set that parameter.
+            To forward parameters from a wrapper component, pass them with <c>@attributes</c> instead.
             </remarks>
         </member>
         <member name="P:MudBlazor.MudComponentBase.HasRendered">
@@ -2747,11 +2758,24 @@
             Defaults to <c>false</c>.  When <c>true</c>, the user has performed input, or focus has moved away from this input.  This property is typically used to show the <see cref="P:MudBlazor.MudFormComponent`2.RequiredError"/> text only after the user has interacted with this input.
             </remarks>
         </member>
+        <member name="P:MudBlazor.MudFormComponent`2.InteractionEffectsSuppressed">
+            <summary>
+            Whether a <see cref="M:MudBlazor.MudFormComponent`2.SuppressInteractionEffectsWhileAsync(System.Func{System.Threading.Tasks.Task})"/> sync is running.
+            </summary>
+            <remarks>
+            Derived inputs check this before they mark this component <see cref="P:MudBlazor.MudFormComponent`2.Touched"/> or call <see cref="M:MudBlazor.MudFormComponent`2.FieldChanged(System.Object)"/>.
+            </remarks>
+        </member>
         <member name="M:MudBlazor.MudFormComponent`2.SuppressInteractionEffectsWhileAsync(System.Func{System.Threading.Tasks.Task})">
             <summary>
             Runs a programmatic or parameter-driven value/text sync without marking this component
             <see cref="P:MudBlazor.MudFormComponent`2.Touched"/> or firing <see cref="M:MudBlazor.MudFormComponent`2.FieldChanged(System.Object)"/> - those reflect user interaction only.
             </summary>
+            <remarks>
+            Await the returned task.
+            The suppression is restored when <paramref name="synchronize"/> completes, so a sync that is not awaited can swallow a concurrent user interaction.
+            </remarks>
+            <param name="synchronize">The value or text sync to run.</param>
         </member>
         <member name="P:MudBlazor.MudFormComponent`2.ValidationErrors">
             <summary>
@@ -3586,10 +3610,11 @@
         </member>
         <member name="P:MudBlazor.MudAutocomplete`1.OpenOnFocus">
             <summary>
-            Additionally, opens the list when focus is received on the input element; otherwise only opens on click.
+            Opens the list when the input receives focus, such as when tabbing into it.
             </summary>
             <remarks>
-            Defaults to <c>true</c>.
+            Defaults to <c>false</c>.
+            Clicking, typing, or pressing the arrow keys opens the list either way.
             </remarks>
         </member>
         <member name="P:MudBlazor.MudAutocomplete`1.Clearable">
@@ -4418,7 +4443,7 @@
         </member>
         <member name="P:MudBlazor.MudFabMenu.MenuStyle">
             <summary>
-            The CSS style applied to the  item list.
+            The CSS style applied to the item list.
             </summary>
         </member>
         <member name="P:MudBlazor.MudFabMenu.ChildContent">
@@ -5486,8 +5511,8 @@
             The spacing between vertical tick marks.
             </summary>
             <remarks>
-            Defaults to <c>20</c>.
-            Set it to <c>0</c> to pick a round spacing (1, 2 or 5 times a power of ten) that fits the values in about five steps, or fewer when <see cref="P:MudBlazor.Charts.DefaultAxisChartOptions.MaxNumYAxisTicks"/> is lower.
+            Defaults to <c>0</c>, which picks a round spacing (1, 2 or 5 times a power of ten) that fits the values in about five steps, or fewer when <see cref="P:MudBlazor.Charts.DefaultAxisChartOptions.MaxNumYAxisTicks"/> is lower.
+            Set a positive value, such as <c>20</c>, for a fixed spacing.
             Values below <c>0</c> are treated as <c>0</c>.
             </remarks>
         </member>
@@ -6223,6 +6248,9 @@
             <summary>
             The palette used for the legends.
             </summary>
+            <remarks>
+            When the chart has an overlay, this holds one color per legend entry.
+            </remarks>
         </member>
         <member name="P:MudBlazor.Charts.MudAxisChartBase`2.OverlayContent">
             <summary>
@@ -6283,7 +6311,7 @@
         </member>
         <member name="M:MudBlazor.Charts.MudAxisChartBase`2.GetGridYUnits(`0,`0)">
             <summary>
-            Gets the spacing between horizontal gridlines from the chart's options.
+            Gets the spacing between horizontal gridlines from the chart's options, or picks a round one when the chart has none.
             </summary>
             <param name="min">The lowest value the axis has to reach.</param>
             <param name="max">The highest value the axis has to reach.</param>
@@ -6465,6 +6493,13 @@
             <param name="numVerticalLines">The number of vertical lines.</param>
             <param name="startOffset">The starting offset.</param>
             <param name="horizontalSpace">The horizontal space between lines.</param>
+        </member>
+        <member name="M:MudBlazor.Charts.MudAxisLineChartBase`2.GenerateVerticalGridLines(System.Int32,System.Func{System.Int32,System.Double})">
+            <summary>
+            Generates vertical grid lines at their individual horizontal coordinates.
+            </summary>
+            <param name="numVerticalLines">The number of vertical lines.</param>
+            <param name="getPosition">Returns the horizontal coordinate for each line.</param>
         </member>
         <member name="M:MudBlazor.Charts.MudAxisLineChartBase`2.GenerateChartLines(System.Int32,`0,System.Double,System.Double)">
             <summary>
@@ -7444,6 +7479,12 @@
             </remarks>
             <typeparam name="T">The data type of tye Y value</typeparam>
         </member>
+        <member name="M:MudBlazor.ChartData`1.#ctor(System.Collections.Generic.IReadOnlyList{MudBlazor.ChartPoint{`0}})">
+            <summary>
+            Create a data series with multiple raw chart points.
+            </summary>
+            <param name="points">A list of data points to use for the chart series.</param>
+        </member>
         <member name="M:MudBlazor.ChartData`1.#ctor(`0)">
             <summary>
             Create a data series with a single Y value.
@@ -8202,8 +8243,8 @@
             The spacing between tick marks on the X axis.
             </summary>
             <remarks>
-            Defaults to <c>20</c>.
-            Set it to <c>0</c> to pick a round spacing (1, 2 or 5 times a power of ten) that fits the values in about five steps, or fewer when <see cref="P:MudBlazor.ScatterPlotChartOptions.MaxNumXAxisTicks"/> is lower.
+            Defaults to <c>0</c>, which picks a round spacing (1, 2 or 5 times a power of ten) that fits the values in about five steps, or fewer when <see cref="P:MudBlazor.ScatterPlotChartOptions.MaxNumXAxisTicks"/> is lower.
+            Set a positive value, such as <c>20</c>, for a fixed spacing.
             </remarks>
         </member>
         <member name="P:MudBlazor.ScatterPlotChartOptions.MaxNumXAxisTicks">
@@ -11487,7 +11528,30 @@
         </member>
         <member name="T:MudBlazor.Utilities.JsKeyModifier">
             <summary>
-            Contains all Javascript modifier key code strings (using e.code standard).
+            Contains the JavaScript modifier key names used by <see cref="T:MudBlazor.MudHotkey"/>.
+            </summary>
+            <remarks>
+            Each modifier matches both the left and the right key.
+            </remarks>
+        </member>
+        <member name="F:MudBlazor.Utilities.JsKeyModifier.Shift">
+            <summary>
+            The Shift key.
+            </summary>
+        </member>
+        <member name="F:MudBlazor.Utilities.JsKeyModifier.Control">
+            <summary>
+            The Control key.
+            </summary>
+        </member>
+        <member name="F:MudBlazor.Utilities.JsKeyModifier.Alt">
+            <summary>
+            The Alt key, or Option on macOS.
+            </summary>
+        </member>
+        <member name="F:MudBlazor.Utilities.JsKeyModifier.Meta">
+            <summary>
+            The Meta key: Windows on Windows, Command on macOS.
             </summary>
         </member>
         <member name="T:MudBlazor.Utilities.MudColor">
@@ -14237,6 +14301,8 @@
             </summary>
             <remarks>
             When using a <see cref="P:MudBlazor.MudDataGrid`1.FilterMode"/> of <see cref="F:MudBlazor.DataGridFilterMode.Simple"/>, this property is managed automatically.
+            Unless <see cref="P:MudBlazor.MudDataGrid`1.ServerData"/> or <see cref="P:MudBlazor.MudDataGrid`1.VirtualizeServerData"/> is set, an item is shown only when it matches every definition.
+            To match any of several values in one column, set a <see cref="P:MudBlazor.FilterDefinition`1.FilterFunction"/> that checks them all.
             </remarks>
         </member>
         <member name="P:MudBlazor.MudDataGrid`1.SortDefinitions">
@@ -14322,6 +14388,15 @@
             <remarks>
             Defaults to <c>true</c>.  When <c>false</c>, rows are only selected through a <see cref="T:MudBlazor.SelectColumn`1"/> checkbox or in code.
             <see cref="P:MudBlazor.MudDataGrid`1.RowClick"/> is raised either way, so a click can still be handled without changing <see cref="P:MudBlazor.MudDataGrid`1.SelectedItem"/> or <see cref="P:MudBlazor.MudDataGrid`1.SelectedItems"/>.
+            </remarks>
+        </member>
+        <member name="P:MudBlazor.MudDataGrid`1.SelectOnCellEditFocus">
+            <summary>
+            Selects the row when focus enters an editor in cell edit mode.
+            </summary>
+            <remarks>
+            Defaults to <c>false</c>. Applies only to single selection with <see cref="P:MudBlazor.MudDataGrid`1.SelectOnRowClick"/> enabled.
+            Clicking an editable cell selects its row without toggling it off.
             </remarks>
         </member>
         <member name="P:MudBlazor.MudDataGrid`1.SelectionChangeable">
@@ -14562,7 +14637,7 @@
             The number of rows displayed for each page.
             </summary>
             <remarks>
-            Defaults to <c>10</c>.  Applies when the <see cref="P:MudBlazor.MudDataGrid`1.PagerContent"/> section contains a <see cref="T:MudBlazor.MudTablePager"/>.  When this property changes, the <see cref="P:MudBlazor.MudDataGrid`1.RowsPerPageChanged"/> event occurs.
+            Defaults to <c>10</c>.  Applies when the <see cref="P:MudBlazor.MudDataGrid`1.PagerContent"/> section contains a <see cref="T:MudBlazor.MudDataGridPager`1"/>.  When this property changes, the <see cref="P:MudBlazor.MudDataGrid`1.RowsPerPageChanged"/> event occurs.
             </remarks>
         </member>
         <member name="P:MudBlazor.MudDataGrid`1.RowsPerPageChanged">
@@ -14572,16 +14647,28 @@
         </member>
         <member name="P:MudBlazor.MudDataGrid`1.CurrentPage">
             <summary>
-            The current page being displayed.
+            The zero-based index of the page being displayed.
             </summary>
             <remarks>
-            Defaults to <c>0</c>.  Applies when the <see cref="P:MudBlazor.MudDataGrid`1.PagerContent"/> section contains a <see cref="T:MudBlazor.MudTablePager"/>.
+            Defaults to <c>0</c>, the first page.  Applies when the <see cref="P:MudBlazor.MudDataGrid`1.PagerContent"/> section contains a <see cref="T:MudBlazor.MudDataGridPager`1"/>.
+            Can be bound (<c>@bind-CurrentPage</c>) to change the page from code.
+            With <see cref="P:MudBlazor.MudDataGrid`1.ServerData"/>, a change loads the new page.
             </remarks>
         </member>
         <member name="P:MudBlazor.MudDataGrid`1.CurrentPageChanged">
             <summary>
             Occurs when <see cref="P:MudBlazor.MudDataGrid`1.CurrentPage"/> has changed.
             </summary>
+        </member>
+        <member name="P:MudBlazor.MudDataGrid`1.ScrollToTopOnPageChange">
+            <summary>
+            Scrolls the rows back to the top when another page is shown.
+            </summary>
+            <remarks>
+            Defaults to <c>false</c>.
+            Applies when the rows scroll inside this grid, for instance with a <see cref="P:MudBlazor.MudDataGrid`1.Height"/>.
+            The rows are scrolled when <see cref="P:MudBlazor.MudDataGrid`1.CurrentPage"/> or <see cref="P:MudBlazor.MudDataGrid`1.RowsPerPage"/> changes after the first render.
+            </remarks>
         </member>
         <member name="P:MudBlazor.MudDataGrid`1.ReadOnly">
             <summary>
@@ -14881,7 +14968,7 @@
             </remarks>
             <returns>A task that represents the asynchronous operation.</returns>
         </member>
-        <member name="M:MudBlazor.MudDataGrid`1.ActivateRowBehaviorsAsync(`0)">
+        <member name="M:MudBlazor.MudDataGrid`1.ActivateRowBehaviorsAsync(`0,System.Boolean)">
             <summary>
             Applies the row-level side effects that should occur on any click interaction with a row
             or one of its cells: edit activation (when configured) and selection update.
@@ -15027,11 +15114,19 @@
         </member>
         <member name="M:MudBlazor.MudDataGrid`1.ToggleGroupExpand(System.String,System.Object,System.Boolean)">
             <summary>
-            Toggles the expanded or collapsed state of the specified group by column name and key.
+            Expands or collapses a single group.
             </summary>
-            <param name="columnName">The name of the grouped column.</param>
-            <param name="key">The group key identifying the specific group to expand or collapse.</param>
+            <param name="columnName">The <see cref="P:MudBlazor.Column`1.Title"/> of the grouped column, which for a <see cref="T:MudBlazor.PropertyColumn`2"/> defaults to the property name.</param>
+            <param name="key">
+            A <see cref="T:MudBlazor.GroupKeyPath"/> with the group's key at each grouping level, from the top level down to this group, matching <see cref="P:MudBlazor.GroupDefinition`1.KeyPath"/>.
+            For example, <c>new GroupKeyPath(["Engineering", "Platform"])</c> identifies the Platform group within the Engineering group.
+            A group key passed on its own, such as <c>"Platform"</c>, matches no group.
+            </param>
             <param name="expanded">Whether the group should be expanded (true) or collapsed (false).</param>
+            <remarks>
+            A nested group is only visible while its parent groups are expanded.
+            <see cref="M:MudBlazor.MudDataGrid`1.ExpandAllGroupsAsync"/> and <see cref="M:MudBlazor.MudDataGrid`1.CollapseAllGroupsAsync"/> replace the state set by this method.
+            </remarks>
         </member>
         <member name="M:MudBlazor.MudDataGrid`1.SetGroupExpanded(System.String,System.Object,System.Boolean)">
             <summary>
@@ -15546,6 +15641,7 @@
             </summary>
             <remarks>
             Defaults to <c>false</c>.
+            The numbers follow the <see cref="P:System.Globalization.DateTimeFormatInfo.CalendarWeekRule"/> of the <see cref="P:MudBlazor.MudFormComponent`2.Culture"/>, with weeks starting on <see cref="P:MudBlazor.MudBaseDatePicker.FirstDayOfWeek"/> or, when it isn't set, on the culture's first day of the week.
             </remarks>
         </member>
         <member name="P:MudBlazor.MudBaseDatePicker.ShowAdjacentMonthDays">
@@ -15567,10 +15663,14 @@
         </member>
         <member name="P:MudBlazor.MudBaseDatePicker.AutoClose">
             <summary>
-            Closes this picker when a value is selected.
+            Controls automatic closing after a selection when <c>PickerActions</c> are defined.
             </summary>
             <remarks>
             Defaults to <c>false</c>.
+            A selection is complete when a day is picked, or for a <see cref="T:MudBlazor.MudDateRangePicker"/>, when the end of the range is picked.
+            Inline and dialog pickers without <c>PickerActions</c> close after a complete selection regardless of this value.
+            With <c>PickerActions</c>, set this to <c>true</c> to apply the selection and close the picker without an action such as OK.
+            Clearing the value closes a <see cref="T:MudBlazor.MudDatePicker"/> only when this is <c>true</c>, while a <see cref="T:MudBlazor.MudDateRangePicker"/> closes on clear regardless.
             </remarks>
         </member>
         <member name="P:MudBlazor.MudBaseDatePicker.IsDateDisabledFunc">
@@ -15703,6 +15803,11 @@
             Shift array and cycle around from the end
             </summary>
         </member>
+        <member name="M:MudBlazor.MudBaseDatePicker.AddYears(System.DateTime,System.Int32)">
+            <summary>
+            Moves a date by years of the culture's calendar, where the date a Gregorian year later can fall in another month.
+            </summary>
+        </member>
         <member name="F:MudBlazor.MudBaseDatePicker._componentId">
             <summary>
             We need a random id for the year items in the year list so we can scroll to the item safely in every DatePicker.
@@ -15723,8 +15828,21 @@
             Returns the calendar to where an empty picker starts, after a reset has cleared the value.
             </summary>
         </member>
+        <member name="M:MudBlazor.MudBaseDatePicker.DisposeAsyncCore">
+            <inheritdoc />
+        </member>
         <member name="M:MudBlazor.MudBaseDatePicker.GetDefaultConverter">
             <inheritdoc />
+        </member>
+        <member name="M:MudBlazor.MudBaseDatePicker.IsDaySelected(System.DateTime)">
+            <summary>
+            Whether a day is selected or inside the selected range, which its button exposes as pressed.
+            </summary>
+        </member>
+        <member name="M:MudBlazor.MudBaseDatePicker.GetInitialFocusDay(System.DateTime)">
+            <summary>
+            The day that focus starts on when the popup opens from the keyboard, or <c>null</c> to start on the popup's first button.
+            </summary>
         </member>
         <member name="M:MudBlazor.MudBaseDatePicker.GetCalendarYear(System.DateTime)">
             <summary>
@@ -15744,6 +15862,9 @@
             <summary>
             Occurs when the <see cref="P:MudBlazor.MudDatePicker.Date"/> has changed.
             </summary>
+            <remarks>
+            Not raised when the parent assigns <see cref="P:MudBlazor.MudDatePicker.Date"/>.
+            </remarks>
         </member>
         <member name="P:MudBlazor.MudDatePicker.Date">
             <summary>
@@ -15841,6 +15962,9 @@
             <summary>
             Occurs when <see cref="P:MudBlazor.MudDateRangePicker.DateRange"/> has changed.
             </summary>
+            <remarks>
+            Not raised when the parent assigns <see cref="P:MudBlazor.MudDateRangePicker.DateRange"/>.
+            </remarks>
         </member>
         <member name="P:MudBlazor.MudDateRangePicker.DateRange">
             <summary>
@@ -16964,6 +17088,11 @@
             Occurs when a refresh for this component has been requested.
             </summary>
         </member>
+        <member name="E:MudBlazor.MudDropContainer`1.ItemsReplacedAfterRefresh">
+            <summary>
+            Occurs when the render that follows a refresh has replaced <see cref="P:MudBlazor.MudDropContainer`1.Items"/>, so the refresh has to be repeated for the new items.
+            </summary>
+        </member>
         <member name="M:MudBlazor.MudDropContainer`1.StartTransaction(`0,System.String,System.Int32,System.Func{System.Threading.Tasks.Task},System.Func{System.Threading.Tasks.Task})">
             <summary>
             Starts a new drag-and-drop operation.
@@ -17053,8 +17182,14 @@
             Refreshes the drop zone and all items within.
             </summary>
             <remarks>
-            When called, the <see cref="E:MudBlazor.MudDropContainer`1.RefreshRequested"/> event is raised.  This is typically used when adding items to the collection or changing values of items.
+            When called, the <see cref="E:MudBlazor.MudDropContainer`1.RefreshRequested"/> event is raised.  This is typically used when adding items to the collection, changing values of items, or replacing <see cref="P:MudBlazor.MudDropContainer`1.Items"/>.
             </remarks>
+        </member>
+        <member name="M:MudBlazor.MudDropContainer`1.OnParametersSet">
+            <inheritdoc />
+        </member>
+        <member name="M:MudBlazor.MudDropContainer`1.OnAfterRender(System.Boolean)">
+            <inheritdoc />
         </member>
         <member name="T:MudBlazor.MudDropZone`1">
             <summary>
@@ -17748,6 +17883,14 @@
             Defaults to <c>null</c>.
             </remarks>
         </member>
+        <member name="P:MudBlazor.MudField.AdornmentTooltip">
+            <summary>
+            The tooltip displayed for the adornment.
+            </summary>
+            <remarks>
+            Defaults to <c>null</c>.
+            </remarks>
+        </member>
         <member name="P:MudBlazor.MudField.IconSize">
             <summary>
             The size of the icon.
@@ -18097,6 +18240,8 @@
             </summary>
             <remarks>
             Defaults to <c>true</c>.  When this value changes, <see cref="P:MudBlazor.MudForm.IsValidChanged"/> occurs.
+            A required input without a value makes this <c>false</c> before the input shows an error.
+            Call <see cref="M:MudBlazor.MudForm.ValidateAsync"/> before submitting to validate every input and show all errors.
             </remarks>
         </member>
         <member name="P:MudBlazor.MudForm.IsTouched">
@@ -19089,9 +19234,19 @@
             More information on accessible names can be found <see href="https://developer.mozilla.org/docs/Glossary/Accessible_name">here</see>.
             </remarks>
         </member>
+        <member name="P:MudBlazor.Internal.MudInputAdornment.Tooltip">
+            <summary>
+            The tooltip displayed for this adornment.
+            </summary>
+        </member>
         <member name="P:MudBlazor.Internal.MudInputAdornment.AdornmentClick">
             <summary>
             Occurs when this adornment is clicked.
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Internal.MudInputAdornment.Disabled">
+            <summary>
+            Disables the adornment button.
             </summary>
         </member>
         <member name="T:MudBlazor.MudInputCssHelper">
@@ -20466,10 +20621,23 @@
             Occurs when <see cref="P:MudBlazor.MudMenu.Open"/> has changed.
             </summary>
         </member>
+        <member name="P:MudBlazor.MudMenu.RightToLeft">
+            <summary>
+            Enables right-to-left layout, which mirrors the arrow keys that open and close submenus.
+            </summary>
+        </member>
         <member name="M:MudBlazor.MudMenu.GetDense">
             <summary>
             Walk recursively up the menu hierarchy to determine if any parent menu is dense.
             </summary>
+        </member>
+        <member name="M:MudBlazor.MudMenu.GetRightToLeft">
+            <summary>
+            Walk up to the root menu, whose place in the page decides the layout direction.
+            </summary>
+            <remarks>
+            Nested menus render through the popover provider, which can sit outside the RightToLeft cascade.
+            </remarks>
         </member>
         <member name="M:MudBlazor.MudMenu.GetAnchorOrigin">
             <summary>
@@ -20609,12 +20777,12 @@
         </member>
         <member name="M:MudBlazor.MudMenu.HandleArrowRightAsync">
             <summary>
-            Handles the ArrowRight key - opens submenu or invokes click.
+            Handles the ArrowRight key (ArrowLeft in right-to-left layouts) - opens submenu or invokes click.
             </summary>
         </member>
         <member name="M:MudBlazor.MudMenu.HandleArrowLeftAsync">
             <summary>
-            Handles the ArrowLeft key - closes current submenu or all menus.
+            Handles the ArrowLeft key (ArrowRight in right-to-left layouts) - closes current submenu or all menus.
             </summary>
         </member>
         <member name="M:MudBlazor.MudMenu.HandleActivationKeyAsync(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs)">
@@ -20639,10 +20807,12 @@
             Ensures the item is only added once
             </summary>
         </member>
-        <member name="M:MudBlazor.MudMenu.FocusItemAsync(System.Int32)">
+        <member name="M:MudBlazor.MudMenu.FocusItemAsync(System.Int32,System.Boolean)">
             <summary>
             Sets focus to the menu item at the specified index, if the index is valid.
             </summary>
+            <param name="index">The index of the item to focus.</param>
+            <param name="preventScroll">Keeps the browser from scrolling the item into view.</param>
         </member>
         <member name="M:MudBlazor.MudMenu.SubscribeToMenuKeyInterceptorAsync">
             <summary>
@@ -20887,7 +21057,7 @@
             Shows this message box.
             </summary>
             <remarks>
-            Can be bound via <c>@bind-Visible</c> to show and hide an inlined MessageBox.  Has no effect on previously opened message boxes.
+            Can be bound via <c>@bind-Visible</c> to show and hide an inlined MessageBox.  Set back to <c>false</c> when the message box closes.
             </remarks>
         </member>
         <member name="P:MudBlazor.MudMessageBox.VisibleChanged">
@@ -21489,11 +21659,19 @@
             <summary>
             Increases the current value by <see cref="P:MudBlazor.MudNumericField`1.Step"/>.
             </summary>
+            <remarks>
+            The up spin button and the Up arrow key call this method.
+            The new value is applied right away, without waiting for <see cref="P:MudBlazor.MudDebouncedInput`1.DebounceInterval"/>, so <see cref="P:MudBlazor.MudDebouncedInput`1.OnDebounceIntervalElapsed"/> is not raised.
+            </remarks>
         </member>
         <member name="M:MudBlazor.MudNumericField`1.Decrement">
             <summary>
             Decreases the current value by <see cref="P:MudBlazor.MudNumericField`1.Step"/>.
             </summary>
+            <remarks>
+            The down spin button and the Down arrow key call this method.
+            The new value is applied right away, without waiting for <see cref="P:MudBlazor.MudDebouncedInput`1.DebounceInterval"/>, so <see cref="P:MudBlazor.MudDebouncedInput`1.OnDebounceIntervalElapsed"/> is not raised.
+            </remarks>
         </member>
         <member name="M:MudBlazor.MudNumericField`1.ConstrainBoundaries(`0)">
             <summary>
@@ -21545,10 +21723,15 @@
         </member>
         <member name="P:MudBlazor.MudNumericField`1.Pattern">
             <summary>
-            The regular expression used to constrain values.
+            The regular expression that limits which characters can be typed.
             </summary>
             <remarks>
-            Defaults to <c>null</c>, which will show a numerical keyboard on Safari.  Must be a valid JavaScript regular expression.  To allow only numbers (with no signs or commas), you can use <c>[0-9.]</c>.
+            Defaults to <c>null</c>, which allows digits, <c>,</c>, <c>.</c> and <c>-</c>.
+            Each typed character is checked on its own, so use an expression that matches one allowed character, such as <c>[0-9.]</c> to allow only digits and a decimal point.
+            Text pasted into the field is not filtered.
+            When set, it is also rendered as the HTML <c>pattern</c> attribute, with a trailing <c>*</c> unless it already ends with a quantifier or <c>$</c>, and the browser uses it for its own constraint validation.
+            Setting it keeps the <see cref="P:MudBlazor.MudFormComponent`2.Culture"/> instead of switching to <see cref="P:System.Globalization.CultureInfo.InvariantCulture"/>.
+            Must be a valid JavaScript regular expression.
             </remarks>
         </member>
         <member name="M:MudBlazor.MudNumericField`1.SetParametersAsync(Microsoft.AspNetCore.Components.ParameterView)">
@@ -22108,6 +22291,24 @@
             The popup is announced as a dialog only when it has a name, since an unnamed dialog tells the user nothing.
             </summary>
         </member>
+        <member name="M:MudBlazor.MudPicker`1.GetPopupAriaModal">
+            <summary>
+            The dialog is modal only while the keyboard-opened focus trap holds it, so screen readers then keep their reading inside it too.
+            </summary>
+        </member>
+        <member name="M:MudBlazor.MudPicker`1.GetInputUserAttributes">
+            <summary>
+            Builds the input's attributes, adding combobox semantics that the caller's own attributes can override.
+            </summary>
+            <remarks>
+            Follows the APG date picker combobox: the input says that a dialog pops up, whether it is open, and which element it is.
+            </remarks>
+        </member>
+        <member name="M:MudBlazor.MudPicker`1.GetInlinePaperUserAttributes">
+            <summary>
+            The caller's attributes for the inline popup's paper, without the <c>id</c> that the input already carries.
+            </summary>
+        </member>
         <member name="P:MudBlazor.MudPicker`1.AdornmentColor">
             <summary>
             The color of the <see cref="P:MudBlazor.MudPicker`1.AdornmentIcon"/>.
@@ -22127,6 +22328,14 @@
         <member name="P:MudBlazor.MudPicker`1.AdornmentAriaLabel">
             <summary>
             The <c>aria-label</c> for the adornment.
+            </summary>
+            <remarks>
+            Defaults to <c>null</c>.
+            </remarks>
+        </member>
+        <member name="P:MudBlazor.MudPicker`1.AdornmentTooltip">
+            <summary>
+            The tooltip displayed for the adornment.
             </summary>
             <remarks>
             Defaults to <c>null</c>.
@@ -22222,7 +22431,8 @@
             </summary>
             <remarks>
             Defaults to <c>false</c>.<br />
-            When <c>true</c>, an icon is displayed which, when clicked, clears the Text and Value.  Use the <see cref="P:MudBlazor.MudPicker`1.ClearIcon"/> property to control the Clear button icon.
+            When <c>true</c>, an icon is displayed which, when clicked, clears the Text and Value.  Use the <see cref="P:MudBlazor.MudPicker`1.ClearIcon"/> property to control the Clear button icon.<br />
+            When <see cref="P:MudBlazor.MudPicker`1.Editable"/> is <c>false</c>, pressing <c>Delete</c> or <c>Backspace</c> in the closed picker also clears them.
             </remarks>
         </member>
         <member name="P:MudBlazor.MudPicker`1.ClearIcon">
@@ -22437,9 +22647,32 @@
             <para>When <see cref="F:MudBlazor.DropdownWidth.Adaptive" />, restricts the min-width of the component to the width of the parent container</para>
             </remarks>
         </member>
+        <member name="M:MudBlazor.MudPicker`1.StoreText(System.String)">
+            <summary>
+            Stores the text for a value the picker changed, without raising <see cref="P:MudBlazor.MudPicker`1.TextChanged"/>.
+            </summary>
+            <remarks>
+            The caller raises the value's own changed event first and <see cref="P:MudBlazor.MudPicker`1.TextChanged"/> after it.
+            A parent that handles <see cref="P:MudBlazor.MudPicker`1.TextChanged"/> re-renders as soon as it runs, and until the new value has reached the parent, that render hands the old one back (#14423).
+            </remarks>
+            <returns><c>true</c> when the text changed, so the caller still has to raise <see cref="P:MudBlazor.MudPicker`1.TextChanged"/>.</returns>
+        </member>
         <member name="M:MudBlazor.MudPicker`1.StringValueChangedAsync(System.String)">
             <summary>
             Occurs when the string value has changed.
+            </summary>
+        </member>
+        <member name="M:MudBlazor.MudPicker`1.OnCultureAndFormatChangedAsync">
+            <inheritdoc />
+        </member>
+        <member name="M:MudBlazor.MudPicker`1.FormatTextForCultureAsync">
+            <summary>
+            Re-formats the text after <see cref="P:MudBlazor.MudFormComponent`2.Culture"/> changes to a different culture.
+            </summary>
+        </member>
+        <member name="P:MudBlazor.MudPicker`1.PopupHoldsFocus">
+            <summary>
+            Whether the keyboard opened the popup, which then holds focus until it closes.
             </summary>
         </member>
         <member name="M:MudBlazor.MudPicker`1.ToggleOpenAsync">
@@ -22485,6 +22718,19 @@
             </summary>
             <param name="pos1">The index of the first character to select.</param>
             <param name="pos2">The index of the last character to select.</param>
+        </member>
+        <member name="M:MudBlazor.MudPicker`1.ClearFromKeyboardAsync">
+            <summary>
+            Clears the value the way the clear button does.
+            </summary>
+        </member>
+        <member name="P:MudBlazor.MudPicker`1.FocusPopupOnKeyboardOpen">
+            <summary>
+            Whether opening from the keyboard moves focus into the popup and keeps it there until the popup closes.
+            </summary>
+            <remarks>
+            For pickers whose popup can't be operated from the input with the arrow keys.
+            </remarks>
         </member>
         <member name="M:MudBlazor.MudPicker`1.DisposeAsyncCore">
             <inheritdoc />
@@ -23293,6 +23539,14 @@
             Defaults to <c>false</c>.
             </remarks>
         </member>
+        <member name="P:MudBlazor.MudRating.RightToLeft">
+            <summary>
+            Displays this rating using right-to-left layout.
+            </summary>
+            <remarks>
+            Controlled via the <see cref="T:MudBlazor.MudRTLProvider"/> component.
+            </remarks>
+        </member>
         <member name="P:MudBlazor.MudRating.SelectedValueChanged">
             <summary>
             Occurs when <see cref="P:MudBlazor.MudRating.SelectedValue"/> has changed.
@@ -23329,7 +23583,7 @@
             <param name="keyboardEventArgs">The pressed key information.</param>
             <remarks>
             Has no effect if <see cref="P:MudBlazor.MudRating.Disabled"/> or <see cref="P:MudBlazor.MudRating.ReadOnly"/> is <c>true</c>.
-            The supported keyboard keys are: <c>ArrowRight</c> (increase value) and <c>ArrowLeft</c> (decrease value).
+            The supported keyboard keys are: <c>ArrowRight</c> (increase value) and <c>ArrowLeft</c> (decrease value), which swap when <see cref="P:MudBlazor.MudRating.RightToLeft"/> is <c>true</c>.
             </remarks>
         </member>
         <member name="T:MudBlazor.MudRatingItem">
@@ -23811,7 +24065,8 @@
             Shows a button for clearing any selected values.
             </summary>
             <remarks>
-            Defaults to <c>false</c>.  When <c>true</c>, the <see cref="P:MudBlazor.MudSelect`1.ClearIcon"/> can be used to control the icon, and <see cref="P:MudBlazor.MudSelect`1.OnClearButtonClick"/> occurs when the clear button is clicked.
+            Defaults to <c>false</c>.  When <c>true</c>, the <see cref="P:MudBlazor.MudSelect`1.ClearIcon"/> can be used to control the icon, and <see cref="P:MudBlazor.MudSelect`1.OnClearButtonClick"/> occurs when the clear button is clicked.<br />
+            Pressing <c>Delete</c> or <c>Backspace</c> while the drop-down is closed also clears the selection.
             </remarks>
         </member>
         <member name="P:MudBlazor.MudSelect`1.SelectedValues">
@@ -23829,7 +24084,7 @@
         </member>
         <member name="P:MudBlazor.MudSelect`1.OnClearButtonClick">
             <summary>
-            Occurs when the clear button is clicked.
+            Occurs when the clear button is clicked, or when <c>Delete</c> or <c>Backspace</c> clears the closed select.
             </summary>
             <remarks>
             Only occurs when <see cref="P:MudBlazor.MudSelect`1.Clearable"/> is <c>true</c>.   This event occurs after the <c>Text</c> and <c>Value</c> have been cleared.
@@ -24123,6 +24378,15 @@
             Also requests a re-render of the parent <see cref="T:MudBlazor.MudSelect`1"/>: <c>GetSelectedValuePresenter</c> runs
             during the parent's render pass, before child <c>SetParametersAsync</c> has propagated the new value,
             so a second render is needed for the correct <see cref="P:MudBlazor.MudSelectItem`1.ChildContent"/> to be emitted.
+            </remarks>
+        </member>
+        <member name="M:MudBlazor.MudSelectContext`1.RemoveIfOwned(System.Collections.Generic.Dictionary{MudBlazor.Utilities.NullableObject{`0},MudBlazor.MudSelectItem{`0}},`0,MudBlazor.MudSelectItem{`0})">
+            <summary>
+            Removes the entry for a value, unless another item has already taken it over.
+            </summary>
+            <remarks>
+            Blazor disposes a removed item after the remaining items have their new values, so another item can already show the removed item's value.
+            This happens when an option is removed from a list without <c>@key</c>, or when a keyed list is reloaded with new keys for the same values.
             </remarks>
         </member>
         <member name="M:MudBlazor.MudSelectContext`1.TryGetItemByValue(`0,MudBlazor.MudSelectItem{`0}@)">
@@ -24956,6 +25220,122 @@
         </member>
         <member name="M:MudBlazor.SnackbarService.RemoveByKey(System.String)">
             <inheritdoc />
+        </member>
+        <member name="T:MudBlazor.MudSplitButton">
+            <summary>
+            A button with a primary action and an adjacent arrow that opens a menu of related actions.
+            </summary>
+            <remarks>
+            Use <see cref="T:MudBlazor.MudMenuItem"/> components in <see cref="P:MudBlazor.MudSplitButton.ChildContent"/> for the menu.
+            Choosing a menu item runs that item's action and leaves the primary action unchanged.
+            </remarks>
+            <seealso cref="T:MudBlazor.MudButton" />
+            <seealso cref="T:MudBlazor.MudButtonGroup" />
+            <seealso cref="T:MudBlazor.MudMenu" />
+        </member>
+        <member name="P:MudBlazor.MudSplitButton.RightToLeft">
+            <summary>
+            Displays the buttons right-to-left and opens the menu toward the end of the button.
+            </summary>
+        </member>
+        <member name="P:MudBlazor.MudSplitButton.Label">
+            <summary>
+            The text of the primary button.
+            </summary>
+        </member>
+        <member name="P:MudBlazor.MudSplitButton.StartIcon">
+            <summary>
+            The icon displayed before the <see cref="P:MudBlazor.MudSplitButton.Label"/>.
+            </summary>
+        </member>
+        <member name="P:MudBlazor.MudSplitButton.OnClick">
+            <summary>
+            Occurs when the primary button is clicked.
+            </summary>
+            <remarks>
+            Clicking the arrow opens the menu and doesn't raise this event.
+            </remarks>
+        </member>
+        <member name="P:MudBlazor.MudSplitButton.ChildContent">
+            <summary>
+            The menu items shown when the arrow is clicked.
+            </summary>
+            <remarks>
+            Typically <see cref="T:MudBlazor.MudMenuItem"/> components, which can be separated with a <see cref="T:MudBlazor.MudDivider"/> or nested in a <see cref="T:MudBlazor.MudMenu"/>.
+            </remarks>
+        </member>
+        <member name="P:MudBlazor.MudSplitButton.ToggleIcon">
+            <summary>
+            The icon of the arrow button that opens the menu.
+            </summary>
+            <remarks>
+            Defaults to <see cref="F:MudBlazor.Icons.Material.Filled.ArrowDropDown"/>.
+            </remarks>
+        </member>
+        <member name="P:MudBlazor.MudSplitButton.ToggleAriaLabel">
+            <summary>
+            The accessible name of the arrow button that opens the menu.
+            </summary>
+            <remarks>
+            Defaults to <c>null</c>, which uses the localized <c>More options for {Label}</c>, or <c>More options</c> without a <see cref="P:MudBlazor.MudSplitButton.Label"/>.
+            Set it when the label alone doesn't describe the menu, such as when the menu changes what the primary button does.
+            </remarks>
+        </member>
+        <member name="P:MudBlazor.MudSplitButton.Color">
+            <summary>
+            The color of both buttons.
+            </summary>
+            <remarks>
+            Defaults to <see cref="F:MudBlazor.Color.Default"/>. Theme colors are supported.
+            </remarks>
+        </member>
+        <member name="P:MudBlazor.MudSplitButton.Variant">
+            <summary>
+            The display variant of both buttons.
+            </summary>
+            <remarks>
+            Defaults to <see cref="F:MudBlazor.Variant.Filled"/>. Other supported values are <see cref="F:MudBlazor.Variant.Outlined"/> and <see cref="F:MudBlazor.Variant.Text"/>.
+            </remarks>
+        </member>
+        <member name="P:MudBlazor.MudSplitButton.Size">
+            <summary>
+            The size of both buttons.
+            </summary>
+            <remarks>
+            Defaults to <see cref="F:MudBlazor.Size.Medium"/>.
+            </remarks>
+        </member>
+        <member name="P:MudBlazor.MudSplitButton.Disabled">
+            <summary>
+            Prevents the user from using the primary button or opening the menu.
+            </summary>
+            <remarks>
+            Defaults to <c>false</c>.
+            </remarks>
+        </member>
+        <member name="P:MudBlazor.MudSplitButton.DropShadow">
+            <summary>
+            Displays a shadow when <see cref="P:MudBlazor.MudSplitButton.Variant"/> is <see cref="F:MudBlazor.Variant.Filled"/>.
+            </summary>
+            <remarks>
+            Defaults to <c>true</c>.
+            </remarks>
+        </member>
+        <member name="P:MudBlazor.MudSplitButton.FullWidth">
+            <summary>
+            Stretches the primary button so the split button fills the available width.
+            </summary>
+            <remarks>
+            Defaults to <c>false</c>.
+            </remarks>
+        </member>
+        <member name="P:MudBlazor.MudSplitButton.Ripple">
+            <summary>
+            Shows a ripple effect when either button is clicked.
+            </summary>
+            <remarks>
+            Defaults to <c>true</c>.
+            </remarks>
         </member>
         <member name="T:MudBlazor.MudSplitPanel">
             <summary>
@@ -25891,7 +26271,9 @@
             Prevents the default behavior of the browser when swiping.
             </summary>
             <remarks>
-            Defaults to <c>false</c>. Typically <c>true</c> when swiping up or down, which will prevent the whole page from scrolling.
+            Defaults to <c>false</c>.
+            Does not affect whether a touch scrolls the page, which the CSS property <c>touch-action</c> controls.
+            This component sets it to <c>none</c>, which prevents scrolling; override it with <see cref="P:MudBlazor.MudComponentBase.Style"/>, for example <c>touch-action: pan-y</c> to scroll vertically and swipe horizontally.
             </remarks>
         </member>
         <member name="M:MudBlazor.MudSwipeArea.SetParametersAsync(Microsoft.AspNetCore.Components.ParameterView)">
@@ -28519,6 +28901,16 @@
             as a <see cref="T:MudBlazor.MudTooltip"/>, which wraps the content they refer to.
             </remarks>
         </member>
+        <member name="P:MudBlazor.MudTabPanel.TabHeaderAttributes">
+            <summary>
+            The HTML attributes applied to this tab's header, such as <c>data-testid</c> or <c>aria-label</c>.
+            </summary>
+            <remarks>
+            Defaults to an empty dictionary.
+            Attributes that <see cref="T:MudBlazor.MudTabs"/> generates for the header, such as <c>id</c>, <c>role</c> and <c>tabindex</c>, take precedence.
+            <see cref="P:MudBlazor.MudComponentBase.UserAttributes"/> applies to the panel content instead.
+            </remarks>
+        </member>
         <member name="P:MudBlazor.MudTabPanel.ToolTip">
             <summary>
             The tooltip displayed for this tab.
@@ -29354,6 +29746,18 @@
             Several CSS values for color, opacity, and elevation are appended based on the value of <see cref="P:MudBlazor.MudThemeProvider.IsDarkMode"/>.
             </remarks>
         </member>
+        <member name="M:MudBlazor.MudThemeProvider.BuildStaticStylesheet(MudBlazor.MudTheme)">
+            <summary>
+            Builds a static stylesheet equivalent to what this provider renders for the specified theme.
+            </summary>
+            <param name="theme">The theme to convert.</param>
+            <returns>
+            CSS with the light palette under the <see cref="P:MudBlazor.MudTheme.PseudoCss"/> scope, the dark palette overrides under a <c>prefers-color-scheme: dark</c> media query, and the scrollbar and chart rules.
+            </returns>
+            <remarks>
+            Used by the docs build to publish the default theme for apps that ship static CSS instead of rendering a <see cref="T:MudBlazor.MudThemeProvider"/>.
+            </remarks>
+        </member>
         <member name="M:MudBlazor.MudThemeProvider.DisposeAsync">
             <inheritdoc />
         </member>
@@ -29569,12 +29973,12 @@
         </member>
         <member name="P:MudBlazor.MudTimePicker.AutoClose">
             <summary>
-            Closes this picker when the value is set or cleared.
+            Controls automatic closing after a time is selected or cleared.
             </summary>
             <remarks>
-            Defaults to <c>false</c>. When <c>true</c> and <c>PickerActions</c> are defined,
-            the hour and the minutes can be selected and the drop-down will close without having to
-            click any of the action buttons.
+            Defaults to <c>false</c>.
+            Inline and dialog pickers without <c>PickerActions</c> close after completing a clock selection regardless of this value.
+            Set this to <c>true</c> to close after completing a clock selection with custom actions, or when clearing the value.
             </remarks>
         </member>
         <member name="P:MudBlazor.MudTimePicker.MinuteSelectionStep">
@@ -29622,6 +30026,9 @@
             <summary>
             Occurs when <see cref="P:MudBlazor.MudTimePicker.Time"/> has changed.
             </summary>
+            <remarks>
+            Not raised when the parent assigns <see cref="P:MudBlazor.MudTimePicker.Time"/>.
+            </remarks>
         </member>
         <member name="M:MudBlazor.MudTimePicker.SetTimeAsync(System.Nullable{System.TimeSpan},System.Boolean,System.Boolean)">
             <summary>
@@ -29629,7 +30036,7 @@
             </summary>
             <param name="time">The new value to set.</param>
             <param name="updateValue">When <c>true</c>, the <c>Text</c> will also be updated.</param>
-            <param name="suppressInteraction">When <c>true</c>, the change is treated as programmatic and does not mark the picker touched or fire <c>FieldChanged</c>.</param>
+            <param name="suppressInteraction">When <c>true</c>, the change is treated as programmatic and does not mark the picker touched, raise <see cref="P:MudBlazor.MudTimePicker.TimeChanged"/>, or fire <c>FieldChanged</c>.</param>
         </member>
         <member name="M:MudBlazor.MudTimePicker.StringValueChangedAsync(System.String)">
             <inheritdoc />
@@ -36193,7 +36600,7 @@
             Gets the result of closing the dialog.
             </summary>
             <typeparam name="T">The type of value to return.</typeparam>
-            <returns>The results of closing the dialog.</returns>
+            <returns>The data the dialog was closed with, or the default value of <c>T</c> if there is none, such as after canceling, or if it can't be cast.</returns>
         </member>
         <member name="T:MudBlazor.IDialogService">
             <summary>
@@ -40214,6 +40621,9 @@
         <member name="F:MudBlazor.Resources.LanguageResource.MudBaseDatePicker_NextMonth">
             <summary>Next month {0}</summary>
         </member>
+        <member name="F:MudBlazor.Resources.LanguageResource.MudBaseDatePicker_Year">
+            <summary>Year</summary>
+        </member>
         <member name="F:MudBlazor.Resources.LanguageResource.MudFormComponent_Required">
             <summary>Required</summary>
         </member>
@@ -40480,6 +40890,12 @@
         </member>
         <member name="F:MudBlazor.Resources.LanguageResource.MudSplitPanel_ResizePanels">
             <summary>Resize panels</summary>
+        </member>
+        <member name="F:MudBlazor.Resources.LanguageResource.MudSplitButton_ToggleMenu">
+            <summary>More options</summary>
+        </member>
+        <member name="F:MudBlazor.Resources.LanguageResource.MudSplitButton_ToggleMenuFor">
+            <summary>More options for {0}</summary>
         </member>
         <member name="T:MudBlazor.AdornmentExtensions">
             <summary>
